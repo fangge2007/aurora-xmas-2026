@@ -64,8 +64,10 @@ export function setupHands(button, notice, action, selecting) {
     if (!session) return
     action('reset')
     clearTimeout(session.timer)
+    clearTimeout(session.startup)
     session.stream?.getTracks().forEach((track) => track.stop())
     session.video.srcObject = null
+    session.video.remove()
     session.stopped = true
     session.dispose?.()
   }
@@ -75,9 +77,18 @@ export function setupHands(button, notice, action, selecting) {
     if (!navigator.mediaDevices?.getUserMedia)
       return notice('摄像头不可用，请使用 HTTPS 和支持摄像头的浏览器')
     const video = document.createElement('video')
-    video.playsInline = video.muted = true
+    video.playsInline = video.muted = video.defaultMuted = true
+    video.autoplay = true
+    video.className = 'tracking-video'
+    video.setAttribute('aria-hidden', 'true')
     const session = (current = { video })
     label('取消请求', '正在请求摄像头权限，点击取消', false)
+    let timeoutMessage = '等待摄像头授权超时，可重试或在系统浏览器打开'
+    session.startup = setTimeout(() => {
+      if (current !== session) return
+      stop()
+      notice(timeoutMessage)
+    }, 40000)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: 480, height: 360 },
@@ -92,12 +103,18 @@ export function setupHands(button, notice, action, selecting) {
           notice('摄像头已断开')
         }
       }
-      label('加载中 · 关闭', '摄像头已开启，点击关闭', true)
+      timeoutMessage = '摄像头画面未启动，可重试或在系统浏览器打开'
+      label('启动摄像头 · 取消', '正在启动摄像头画面，点击取消', true)
+      document.body.append(video)
       video.srcObject = stream
       await video.play()
+      if (current !== session) return
+      timeoutMessage = '手势模型加载超时，可重试或继续点击和拖动'
+      label('加载手势模型 · 取消', '正在加载手势模型，点击取消', true)
       const base = new URL(import.meta.env.BASE_URL, document.baseURI).href
       let engine = await tracker(session, base)
       if (current !== session) return
+      clearTimeout(session.startup)
       label('关闭手势', '摄像头已开启，点击关闭手势', true)
       notice('张掌散开 · 握拳聚合 · 更多手势见「玩法」')
       const recent = []
@@ -118,7 +135,7 @@ export function setupHands(button, notice, action, selecting) {
         if (current !== session) return
         try {
           if (
-            document.hasFocus() &&
+            !document.hidden &&
             video.readyState >= 2 &&
             video.currentTime !== time
           ) {
@@ -190,7 +207,7 @@ export function setupHands(button, notice, action, selecting) {
               previousTime = start
             } else if (last !== 'point') previousX = undefined
           }
-          const delay = document.hasFocus()
+          const delay = !document.hidden
             ? Math.max(5, engine.interval - (performance.now() - start))
             : 200
           session.timer = setTimeout(detect, delay)

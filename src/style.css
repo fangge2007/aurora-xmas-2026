@@ -33,6 +33,14 @@ canvas {
   height: 100%;
   cursor: grab;
 }
+.tracking-video {
+  position: fixed;
+  inset: auto auto 0 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.01;
+  pointer-events: none;
+}
 canvas:active {
   cursor: grabbing;
 }

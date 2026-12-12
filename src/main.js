@@ -30,11 +30,15 @@ async function setSound(on) {
     if (id !== soundRequest) return
     sound.ariaPressed = String(on)
     if (on) sound.ariaLabel = sound.title = '暂停音乐和音效 · Winter Wind'
-  } catch {
+  } catch (error) {
     if (id !== soundRequest) return
     await music.enable(false)
     sound.ariaLabel = sound.title = '重试播放音乐和音效'
-    notice('音乐加载失败，可点击左上角重试')
+    notice(
+      error?.name === 'NotAllowedError'
+        ? '浏览器阻止了声音。可重试，或通过右上角菜单在浏览器打开'
+        : '音乐加载失败，可点击左上角重试',
+    )
   } finally {
     if (id === soundRequest) sound.removeAttribute('aria-busy')
   }

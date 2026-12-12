@@ -18,13 +18,62 @@ export function blendLoop(buffer) {
   return buffer
 }
 
+const musicUrl = () => `${import.meta.env.BASE_URL}winter-wind.mp3`
+
+function createWeChatMusic() {
+  let audio, ctx, effects
+  let generation = 0
+  function enable(on) {
+    const id = ++generation
+    if (!on) {
+      audio?.pause()
+      effects?.disconnect()
+      effects = null
+      ctx?.suspend().catch(() => {})
+      return
+    }
+    if (!audio) {
+      audio = new Audio(musicUrl())
+      audio.loop = true
+      audio.volume = 0.34
+    }
+    // Start native playback within the button click, even if Web Audio stalls.
+    if (audio.error) audio.load()
+    const started = audio.play()
+    const Context = window.AudioContext || window.webkitAudioContext
+    if (Context) {
+      try {
+        ctx ??= new Context()
+        ctx
+          .resume()
+          .then(() => {
+            if (id === generation)
+              effects ??= createEffects(ctx, ctx.destination)
+          })
+          .catch(() => {})
+      } catch {
+        // The music element can still play if the audio context is unavailable.
+      }
+    }
+    return started
+  }
+  function cue(name) {
+    if (!audio || audio.paused) return
+    if (name === 'letter' || name === 'close')
+      audio.volume = name === 'letter' ? 0.14 : 0.34
+    if (ctx?.state === 'running') effects?.play(name)
+  }
+  return { enable, cue }
+}
+
 export function createMusic() {
+  if (/MicroMessenger/i.test(navigator.userAgent)) return createWeChatMusic()
   let ctx, source, master, bed, duck, effects, loading, fadeTimer
   let playing = false,
     generation = 0,
     reading = false
   async function load() {
-    const response = await fetch(`${import.meta.env.BASE_URL}winter-wind.mp3`)
+    const response = await fetch(musicUrl())
     if (!response.ok) throw new Error('Music unavailable')
     const buffer = blendLoop(
       await ctx.decodeAudioData(await response.arrayBuffer()),
