@@ -1,0 +1,7 @@
+Winter Wind — wipics
+https://opengameart.org/content/winter-wind
+Original recording: https://opengameart.org/sites/default/files/winter-wind_0.mp3
+CC0 1.0 Universal (public domain dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+SHA-256 c59d2fc1d1bafd4839971d47ee77b197b2ff43e2e46bc39ad90d04109e8cb481
+The MP3 is unmodified. The player blends its short tail into the first beat and loops 80 seconds. Interactive sounds are generated separately.

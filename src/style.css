@@ -1,0 +1,403 @@
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/mrs-saint-delafield/latin-400.css';
+@import './fonts.css';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #020916;
+  color: #f2f7ff;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+main {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  --edge: clamp(22px, 3.4vw, 76px);
+  --pad: clamp(20px, 4vh, 60px);
+  background:
+    radial-gradient(ellipse 31vh 3vh at 50% 81%, #479fff40, transparent),
+    linear-gradient(#01071455, #04132922 47%, #05142b55 73%, #010818ef 100%),
+    var(--landscape) center / 100% 100% no-repeat;
+}
+canvas {
+  touch-action: none;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+section,
+.wish,
+address,
+header,
+footer {
+  position: absolute;
+  pointer-events: none;
+}
+header {
+  top: max(var(--pad), env(safe-area-inset-top));
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  justify-content: space-between;
+}
+button,
+.drag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.08em;
+}
+button {
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+header button {
+  background: #0d1d336e;
+  border: 1px solid #cedfff40;
+  border-radius: 50px;
+  height: 44px;
+  padding: 0 17px;
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+}
+button:focus-visible {
+  outline: 2px solid wheat;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#music {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+i {
+  width: 6px;
+  height: 6px;
+  background: #8694a7;
+  border-radius: 50%;
+}
+header button[aria-pressed='true'] {
+  border-color: #ffda91a8;
+  color: #ffdfa9;
+}
+[aria-pressed='true'] i {
+  background: #ffda91;
+  box-shadow: 0 0 7px #ffda91;
+}
+section,
+.wish {
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-family: Wish, 'Songti SC', SimSun, serif;
+  text-shadow: 0 2px 15px #00132e;
+}
+section {
+  top: 5.2%;
+}
+h1 {
+  font:
+    400 min(9.6vh, 7.4vw) / 1.04 'Cormorant Garamond',
+    serif;
+  margin: 0;
+  letter-spacing: -0.024em;
+}
+.greeting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #f4d6a5;
+  margin-top: 1.7vh;
+  font-size: clamp(14px, 2vh, 26px);
+  letter-spacing: 0.36em;
+}
+.greeting span {
+  margin-right: -0.86em;
+}
+b {
+  width: clamp(46px, 5vw, 100px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ebc68d);
+  position: relative;
+}
+b:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: #f7d9a5;
+}
+b:last-child {
+  transform: rotate(180deg);
+}
+.wish {
+  margin: 0;
+  top: 90%;
+  transform: translateY(-50%);
+  font-size: clamp(16px, 2.18vh, 30px);
+  line-height: 2;
+  letter-spacing: 0.15em;
+  padding-left: 0.8em;
+}
+footer,
+address {
+  bottom: max(var(--pad), env(safe-area-inset-bottom));
+}
+footer {
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  color: #c1cfe2;
+  font-size: 13px;
+}
+footer button {
+  border: none;
+  background: none;
+  padding: 12px 0;
+}
+.drag:before {
+  content: '';
+  height: 11px;
+  border-left: 1px solid #c4dbff55;
+  margin: 0 10px 0 18px;
+}
+address {
+  right: var(--edge);
+  font:
+    clamp(44px, 6.6vh, 88px) / 1 'Mrs Saint Delafield',
+    cursive;
+  color: #fce1b5;
+  transform: rotate(-7deg);
+}
+#guide {
+  margin-left: auto;
+  margin-right: 9px;
+  padding: 0 13px;
+}
+#plays {
+  position: absolute;
+  right: max(var(--edge), env(safe-area-inset-right));
+  top: calc(max(var(--pad), env(safe-area-inset-top)) + 52px);
+  width: min(292px, 90vw);
+  max-height: calc(100% - 110px);
+  overflow: auto;
+  touch-action: pan-y;
+  border: 1px solid #accbed40;
+  border-radius: 18px;
+  background: #071529f5;
+  box-shadow: 0 14px 42px #0005;
+  padding: 18px 18px 10px;
+  z-index: 2;
+}
+#plays small {
+  float: right;
+  color: #b8cde5;
+}
+#plays strong {
+  display: inline-block;
+  margin-bottom: 12px;
+  letter-spacing: 0.12em;
+}
+#plays button {
+  width: 100%;
+  padding: 0;
+  min-height: 42px;
+  border: 0;
+  border-top: 1px solid #aacaff21;
+  background: none;
+  justify-content: space-between;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+#plays button span {
+  color: #ffda9a;
+}
+#notice {
+  position: absolute;
+  top: calc(max(var(--pad), env(safe-area-inset-top)) + 54px);
+  right: var(--edge);
+  padding: 12px 18px;
+  background: #07162bee;
+  border: 1px solid #cce2ff30;
+  border-radius: 14px;
+  max-width: 88%;
+  line-height: 1.7;
+}
+@media (hover: hover) {
+  button:hover {
+    color: #ffe2ab;
+    border-color: #ffe2ab99;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 740px) and (orientation: portrait) {
+  main {
+    background-size:
+      100% 100%,
+      100% 100%,
+      auto 100%;
+    background-position:
+      center,
+      center,
+      48% bottom;
+    --pad: 2.5vh;
+    --edge: 5vw;
+  }
+  section {
+    top: 11%;
+  }
+  h1 {
+    font-size: min(12vw, 7.3vh);
+  }
+  .greeting {
+    margin-top: 1vh;
+    font-size: min(3.7vw, 2vh);
+  }
+  header button,
+  #music {
+    height: 39px;
+  }
+  #music {
+    width: 39px;
+  }
+  #camera {
+    padding: 0 13px;
+    font-size: 12px;
+  }
+  .wish {
+    top: 84.6%;
+    font-size: min(4.1vw, 2.34vh);
+  }
+  footer {
+    font-size: 11px;
+  }
+  address {
+    font-size: clamp(32px, 10vw, 54px);
+  }
+  .drag:before {
+    margin: 0 4px 0 12px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  main {
+    --pad: 10px;
+    --edge: 14px;
+  }
+  .wish {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .greeting {
+    font-size: 11px;
+    margin-top: 1vh;
+  }
+  footer {
+    display: block;
+    font-size: 11px;
+  }
+  .drag:before {
+    display: none;
+  }
+  address {
+    font-size: 34px;
+  }
+  header button {
+    font-size: 11px;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-width: 740px) {
+  footer {
+    display: block;
+    font-size: 11px;
+  }
+  .drag:before {
+    display: none;
+  }
+}
+@media (orientation: landscape) {
+  header {
+    left: max(var(--edge), env(safe-area-inset-left));
+    right: max(var(--edge), env(safe-area-inset-right));
+  }
+  footer {
+    left: max(var(--edge), env(safe-area-inset-left));
+  }
+  address {
+    right: max(var(--edge), env(safe-area-inset-right));
+  }
+}
+
+@media (max-height: 430px) and (orientation: landscape) {
+  #plays {
+    padding: 10px 16px 6px;
+    max-height: calc(100% - 74px);
+  }
+  #plays strong {
+    margin-bottom: 6px;
+  }
+  #plays button {
+    min-height: clamp(32px, 10vh, 40px);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 900px) {
+  #camera {
+    padding: 0 10px;
+    gap: 5px;
+  }
+  #guide {
+    padding: 0 9px;
+    margin-right: 5px;
+  }
+  h1 {
+    font-size: min(9vh, 6.1vw);
+  }
+}
+#music[aria-busy='true'] {
+  border-style: dashed;
+  color: #ffdfa9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #music[aria-pressed='true'] svg {
+    animation: listen 1.43s ease-in-out infinite;
+  }
+  @keyframes listen {
+    0%,
+    100% {
+      transform: scaleY(0.72);
+    }
+    30% {
+      transform: scaleY(1.07);
+    }
+    55% {
+      transform: scaleY(0.86);
+    }
+    72% {
+      transform: scaleY(1);
+    }
+  }
+}
