@@ -5,7 +5,7 @@ self.onmessage = async ({ data: { base, bitmap, time } }) => {
   try {
     if (base) {
       const { loadModel } = await import('./hand-model.js')
-      model = await loadModel(base)
+      model = await loadModel(base, (progress) => self.postMessage({ progress }))
       self.postMessage({ ready: true })
     } else {
       const { landmarks, worldLandmarks } = model.detectForVideo(bitmap, time)

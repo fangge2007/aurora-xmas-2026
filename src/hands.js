@@ -109,12 +109,23 @@ export function setupHands(button, notice, action, selecting) {
       video.srcObject = stream
       await video.play()
       if (current !== session) return
-      timeoutMessage = '手势模型加载超时，可重试或继续点击和拖动'
+      clearTimeout(session.startup)
       label('加载手势模型 · 取消', '正在加载手势模型，点击取消', true)
+      session.onProgress = (p) => {
+        if (current !== session) return
+        if (p.stage === 'init') {
+          label('初始化手势模型 · 取消', '正在初始化手势模型，点击取消', true)
+        } else {
+          const pct =
+            p.total > 0
+              ? ` ${Math.min(99, Math.floor((p.loaded / p.total) * 100))}%`
+              : ''
+          label(`加载手势模型${pct} · 取消`, '正在下载手势模型，点击取消', true)
+        }
+      }
       const base = new URL(import.meta.env.BASE_URL, document.baseURI).href
       let engine = await tracker(session, base)
       if (current !== session) return
-      clearTimeout(session.startup)
       label('关闭手势', '摄像头已开启，点击关闭手势', true)
       notice('张掌散开 · 握拳聚合 · 更多手势见「玩法」')
       const recent = []
@@ -221,10 +232,14 @@ export function setupHands(button, notice, action, selecting) {
     } catch (error) {
       if (current !== session) return
       stop()
+      const message = String(error)
       notice(
         error.name === 'NotAllowedError'
           ? '摄像头权限未授予，仍可点击或拖动'
-          : '无法启动手势识别，仍可点击或拖动',
+          : message.includes('HAND_ASSET_DOWNLOAD_FAILED') ||
+              message.includes('Hand tracker did not respond')
+            ? '手势模型下载中断，已完成的部分会保留，可再次点击重试'
+            : '无法启动手势识别，仍可点击或拖动',
       )
     }
   }

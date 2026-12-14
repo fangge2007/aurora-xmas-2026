@@ -19,8 +19,20 @@ export async function tracker(session, base) {
         worker.terminate()
         reject?.(new Error('Tracking stopped'))
       }
+      function armTimer(ms) {
+        clearTimeout(replyTimer)
+        replyTimer = setTimeout(
+          () => reject?.(new Error('Hand tracker did not respond')),
+          ms,
+        )
+      }
       session.dispose = dispose
       worker.onmessage = ({ data }) => {
+        if (data.progress) {
+          session.onProgress?.(data.progress)
+          armTimer(data.progress.stage === 'init' ? 30000 : 25000)
+          return
+        }
         clearTimeout(replyTimer)
         if (data.error) reject(new Error(data.error))
         else resolve(data)
@@ -34,10 +46,7 @@ export async function tracker(session, base) {
         return new Promise((ok, fail) => {
           resolve = ok
           reject = fail
-          replyTimer = setTimeout(
-            () => fail(new Error('Hand tracker did not respond')),
-            data.base ? 15000 : 3000,
-          )
+          armTimer(data.base ? 25000 : 3000)
           worker.postMessage(data, transfer)
         })
       }
@@ -56,7 +65,12 @@ export async function tracker(session, base) {
       }
     } catch (error) {
       session.dispose?.()
-      if (session.stopped) throw error
+      if (
+        session.stopped ||
+        String(error).includes('HAND_ASSET_DOWNLOAD_FAILED')
+      ) {
+        throw error
+      }
       console.warn('Using main thread for hand tracking', error)
     }
   }
@@ -65,7 +79,7 @@ export async function tracker(session, base) {
 
 export async function localTracker(session, base) {
   const { loadModel } = await import('./hand-model')
-  const model = await loadModel(base)
+  const model = await loadModel(base, session.onProgress)
   session.dispose = () => model.close()
   if (session.stopped) session.dispose()
   return {

@@ -261,8 +261,19 @@ try {
   assert.equal(await p.innerText('#camera'), '关闭手势')
   await p.click('#camera')
   assert.equal(await p.evaluate(() => window.stream.active), false)
+  const cached = await p.evaluate(async () => {
+    const keys = await caches.keys()
+    const k = keys.find((key) => key.startsWith('aurora-hand-'))
+    return k ? (await (await caches.open(k)).keys()).length : 0
+  })
+  console.log('Cached hand assets:', cached)
+  assert.ok(cached >= 3)
+  await p.click('#camera')
+  await p.waitForSelector('#camera:has-text("关闭手势")', { timeout: 15000 })
+  await p.click('#camera')
+  assert.equal(await p.evaluate(() => window.stream.active), false)
   console.log(
-    'camera: permission refusal, MediaPipe with synthetic stream, shutdown OK',
+    'camera: permission refusal, MediaPipe with synthetic stream, cache, shutdown OK',
   )
   await p.close()
   for (const fallback of [false, true]) {
